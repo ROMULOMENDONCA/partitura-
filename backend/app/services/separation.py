@@ -59,6 +59,14 @@ def _run_demucs(input_path: Path, song_id: int) -> Path:
     import subprocess
     import sys
 
+    # O disco do servidor é temporário: num redeploy o arquivo enviado some.
+    # O Demucs, com o arquivo ausente, só pula a faixa e sai com código 0,
+    # sem gerar nada — por isso o erro antes era confuso ("não gerou vocals").
+    if not input_path.exists():
+        raise RuntimeError(
+            f"arquivo de origem não existe: {input_path} "
+            f"(o disco do servidor é temporário e o arquivo se perdeu num redeploy; "
+            f"envie a música novamente)")
     out_dir = STORAGE / f"song_{song_id}_stems"
     out_dir.mkdir(parents=True, exist_ok=True)
     # Limita as threads do torch: sem isso o Demucs ocupa toda a CPU do

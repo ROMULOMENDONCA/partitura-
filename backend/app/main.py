@@ -49,10 +49,18 @@ def recover_stuck_jobs():
     db = SessionLocal()
     try:
         stuck = db.query(Song).filter(Song.status == "processing").all()
-        ids = [s.id for s in stuck]
+        ids = []
         for song in stuck:
-            song.status = "pending"
-            print(f"[startup] retomando separacao song={song.id}", flush=True)
+            # Se o arquivo sumiu num redeploy (disco temporário), não adianta
+            # retomar: marca como falha para o usuário enviar de novo.
+            if song.file_path and Path(song.file_path).exists():
+                song.status = "pending"
+                ids.append(song.id)
+                print(f"[startup] retomando separacao song={song.id}", flush=True)
+            else:
+                song.status = "failed"
+                print(f"[startup] arquivo perdido, song={song.id} marcada como failed",
+                      flush=True)
         db.commit()
     finally:
         db.close()
