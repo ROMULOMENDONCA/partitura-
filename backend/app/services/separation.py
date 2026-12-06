@@ -45,24 +45,32 @@ def separate_song(song_id: int):
 
 
 def _run_demucs(input_path: Path, song_id: int) -> Path:
-    """Chama o Demucs via API Python. Levanta exceção se não estiver instalado."""
-    from demucs import api as demucs_api  # import tardio: testes não precisam dele
-    separator = demucs_api.Separator(model="htdemucs")
+    """Chama o Demucs via CLI (python -m demucs). Levanta exceção se falhar.
+
+    O Demucs 4.0.1 NÃO tem módulo Python `demucs.api` — a API usada antes
+    não existe nessa versão, e foi isso que quebrou a separação no Railway
+    ("cannot import name 'api' from 'demucs'"). A CLI é o caminho testado
+    no teste real de 2026-12-06 (Netinho e Sonho de Palhaço, 4 stems).
+    Saída da CLI: <out_dir>/htdemucs/<nome-da-faixa>/vocals.wav etc.
+    """
+    import subprocess
+    import sys
+
     out_dir = STORAGE / f"song_{song_id}_stems"
     out_dir.mkdir(parents=True, exist_ok=True)
-    # Demucs grava em out_dir/<modelo>/<nome>/vocals.wav etc.
-    _, out = separator.separate_audio_file(str(input_path))
+    result = subprocess.run(
+        [sys.executable, "-m", "demucs", "-n", "htdemucs", "-d", "cpu",
+         "--out", str(out_dir), str(input_path)],
+        capture_output=True, text=True, timeout=3600,
+    )
+    if result.returncode != 0:
+        raise RuntimeError(
+            f"demucs CLI falhou (exit {result.returncode}): "
+            f"{(result.stderr or result.stdout or '')[-500:]}")
+    track_dir = out_dir / "htdemucs" / input_path.stem
     for kind in STEM_FILES:
-        wav = out[kind]
-        dest = out_dir / STEM_FILES[kind]
-        # torchaudio >= 2.11 exige o pacote torchcodec para salvar WAV;
-        # se ele faltar, salva com soundfile (fallback testado em 2026-12-06).
-        try:
-            import torchaudio
-            torchaudio.save(str(dest), wav.cpu(), 44100)
-        except Exception:
-            import soundfile as sf
-            arr = wav.cpu().numpy()
-            # soundfile espera (amostras, canais): tensor é (canais, amostras)
-            sf.write(str(dest), arr.T, 44100)
+        src = track_dir / STEM_FILES[kind]
+        if not src.exists():
+            raise RuntimeError(f"demucs não gerou {kind}: esperado {src}")
+        shutil.copyfile(src, out_dir / STEM_FILES[kind])
     return out_dir
