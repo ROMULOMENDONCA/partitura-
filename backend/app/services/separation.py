@@ -24,6 +24,7 @@ def separate_song(song_id: int):
             return
         song.status = "processing"
         db.commit()
+        print(f"[separacao] iniciando song={song_id}", flush=True)
         try:
             out_dir = _run_demucs(Path(song.file_path), song_id)
         except Exception as e:  # Demucs ausente, sem disco, áudio inválido...
@@ -40,6 +41,7 @@ def separate_song(song_id: int):
             db.add(Stem(song_id=song_id, kind=kind, file_path=str(dest)))
         song.status = "done"
         db.commit()
+        print(f"[separacao] concluida song={song_id}", flush=True)
     finally:
         db.close()
 
@@ -53,15 +55,23 @@ def _run_demucs(input_path: Path, song_id: int) -> Path:
     no teste real de 2026-12-06 (Netinho e Sonho de Palhaço, 4 stems).
     Saída da CLI: <out_dir>/htdemucs/<nome-da-faixa>/vocals.wav etc.
     """
+    import os
     import subprocess
     import sys
 
     out_dir = STORAGE / f"song_{song_id}_stems"
     out_dir.mkdir(parents=True, exist_ok=True)
+    # Limita as threads do torch: sem isso o Demucs ocupa toda a CPU do
+    # container, o healthcheck do Railway não responde e o processo é
+    # reiniciado no meio da separação (visto em 2026-12-06).
+    env = dict(os.environ)
+    env["OMP_NUM_THREADS"] = "2"
+    env["MKL_NUM_THREADS"] = "2"
+    env["TORCH_NUM_THREADS"] = "2"
     result = subprocess.run(
         [sys.executable, "-m", "demucs", "-n", "htdemucs", "-d", "cpu",
          "--out", str(out_dir), str(input_path)],
-        capture_output=True, text=True, timeout=3600,
+        capture_output=True, text=True, timeout=3600, env=env,
     )
     if result.returncode != 0:
         raise RuntimeError(
