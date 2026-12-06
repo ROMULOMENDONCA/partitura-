@@ -66,7 +66,7 @@ def _run_demucs(input_path: Path, song_id: int) -> Path:
     if result.returncode != 0:
         raise RuntimeError(
             f"demucs CLI falhou (exit {result.returncode}): "
-            f"{(result.stderr or result.stdout or '')[-500:]}")
+            f"{(result.stderr or result.stdout or '')[-2000:]}")
     track_dir = out_dir / "htdemucs" / input_path.stem
     for kind in STEM_FILES:
         src = track_dir / STEM_FILES[kind]

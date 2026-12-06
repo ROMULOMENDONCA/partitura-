@@ -1,0 +1,5 @@
+# Nixpacks (Railway): pacotes do sistema necessários em runtime.
+# O torchcodec (usado pelo Demucs/torchaudio) precisa das bibliotecas
+# compartilhadas do FFmpeg para carregar libtorchcodec_core4.so.
+[phases.setup]
+aptPkgs = ["ffmpeg", "libsndfile1"]
