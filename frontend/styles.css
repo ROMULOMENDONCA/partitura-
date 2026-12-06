@@ -1,0 +1,34 @@
+:root { color-scheme: dark; --bg: #121212; --card: #1e1e1e; --texto: #f2f2f2; --muted: #b0b0b0; --acao: #1db954; --borda: #333; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--texto); }
+.topo { padding: 16px; border-bottom: 1px solid var(--borda); }
+.topo h1 { margin: 0; font-size: 24px; }
+.sub { color: var(--muted); margin: 4px 0 0; }
+.topo-acoes { margin-top: 8px; display: flex; gap: 8px; align-items: center; }
+.usuario { color: var(--muted); font-size: 14px; }
+main { padding: 16px 16px 80px; max-width: 720px; margin: 0 auto; }
+.cartao { background: var(--card); border: 1px solid var(--borda); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+h2 { margin-top: 0; }
+label { display: block; margin: 10px 0; font-size: 14px; }
+input[type="email"], input[type="password"], input[type="text"], input[type="url"] { width: 100%; padding: 10px; margin-top: 4px; border-radius: 8px; border: 1px solid var(--borda); background: #111; color: var(--texto); }
+.btn { padding: 10px 14px; border-radius: 999px; border: 1px solid var(--borda); background: #2a2a2a; color: var(--texto); cursor: pointer; }
+.btn-principal { background: var(--acao); border-color: var(--acao); color: #fff; font-weight: 600; }
+.btn-pequeno { padding: 6px 10px; font-size: 13px; }
+.linha { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+.linha-espaco { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.dica { color: var(--muted); font-size: 13px; }
+.erro { color: #ff6b6b; }
+.link { color: var(--acao); text-decoration: underline; cursor: pointer; }
+.lista { display: flex; flex-direction: column; gap: 10px; }
+.item { border: 1px solid var(--borda); border-radius: 10px; padding: 12px; }
+.item h3 { margin: 0 0 4px; }
+.item p { margin: 2px 0; color: var(--muted); font-size: 13px; }
+.arrastar { border: 2px dashed var(--borda); border-radius: 12px; padding: 28px 12px; text-align: center; cursor: pointer; }
+.arrastar.destaque { border-color: var(--acao); background: #12261a; }
+progress { width: 100%; margin-top: 10px; }
+.canal { display: flex; flex-direction: column; gap: 6px; }
+.canal audio { width: 100%; }
+.partitura { background: #fff; border-radius: 8px; padding: 8px; overflow-x: auto; min-height: 180px; }
+.partitura svg { max-width: 100%; }
+.menu { position: fixed; bottom: 0; left: 0; right: 0; display: flex; background: #1a1a1a; border-top: 1px solid var(--borda); }
+.menu button { flex: 1; padding: 14px 4px; background: none; border: 0; color: var(--texto); cursor: pointer; font-size: 15px; }

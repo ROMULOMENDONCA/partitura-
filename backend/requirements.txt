@@ -1,0 +1,29 @@
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+sqlalchemy==2.0.36
+python-jose[cryptography]==3.3.0
+passlib[bcrypt]==1.7.4
+bcrypt==4.0.1  # passlib 1.7.4 não funciona com bcrypt >= 4.1
+python-multipart==0.0.19
+pydantic==2.10.4
+pydantic-settings==2.7.0
+email-validator==2.2.0  # necessário para EmailStr do pydantic
+# Separação de instrumentos (Demucs) e transcrição (Basic Pitch).
+# São pesados e baixam modelos na primeira execução — instale só quando for separar de verdade.
+# ATENÇÃO (testado 2026-12-06 em Python 3.12): torchaudio >= 2.11 exige torchcodec
+# para salvar WAV — sem ele a separação roda mas falha ao gravar os canais.
+# E basic-pitch 0.3.4 NÃO existe no PyPI (vai de 0.3.3 para 0.4.0) e tanto 0.3.3
+# quanto 0.4.0 pedem tensorflow<2.15.1, que não tem wheel para Python 3.12.
+# Por isso: no Python 3.12 instale tensorflow>=2.16 antes e basic-pitch com
+# --no-deps, ou use Python 3.11. Se o Basic Pitch não estiver disponível, o
+# backend usa o fallback (partitura vazia) e NÃO quebra — veja transcription.py.
+demucs==4.0.1
+torchcodec==1.0.0
+soundfile==0.14.0
+basic-pitch==0.4.0
+pretty_midi==0.2.10
+# MusicXML: music21 é opcional — o fallback do projeto gera MusicXML simples sem ele.
+music21==9.3.0
+# Testes
+pytest==8.3.4
+httpx==0.28.1

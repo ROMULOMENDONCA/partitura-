@@ -1,0 +1,20 @@
+# Render — deploy do backend em 1 clique (plano gratuito)
+# Como usar: Render > New > Blueprint > conecte o repositório > Apply.
+# Depois, em Environment, preencha SECRET_KEY (gerada) e DATABASE_URL (Supabase).
+services:
+  - type: web
+    name: partitura-backend
+    env: python
+    plan: free
+    buildCommand: pip install -r backend/requirements.txt
+    startCommand: cd backend && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        value: sqlite:///./partitura.db
+        # Troque pelo Postgres do Supabase em produção:
+        # postgresql://postgres:SUA_SENHA@db.xxxxx.supabase.co:5432/postgres
+      - key: PYTHON_VERSION
+        value: 3.12.3
+    healthCheckPath: /api/health

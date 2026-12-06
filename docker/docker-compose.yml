@@ -1,0 +1,28 @@
+services:
+  backend:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-sqlite:///./partitura.db}
+      SECRET_KEY: ${SECRET_KEY:-troque-esta-chave-em-producao}
+    volumes:
+      - ../backend/uploads:/app/backend/uploads
+      - ../backend/storage:/app/backend/storage
+      - partitura_db:/app/partitura.db
+    # Para Postgres, descomente o serviço db e troque DATABASE_URL:
+    # DATABASE_URL: postgresql://partitura:partitura@db:5432/partitura
+  # db:
+  #   image: postgres:16
+  #   environment:
+  #     POSTGRES_USER: partitura
+  #     POSTGRES_PASSWORD: partitura
+  #     POSTGRES_DB: partitura
+  #   volumes:
+  #     - pgdata:/var/lib/postgresql/data
+
+volumes:
+  partitura_db:
+  # pgdata:
