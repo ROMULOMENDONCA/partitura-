@@ -1,9 +1,15 @@
-"""Separação de instrumentos com Demucs (htdemucs, 4 canais).
+"""Separação de instrumentos com Demucs (mdx_extra_q, 4 canais).
 
 Roda em segundo plano (BackgroundTasks). Na primeira execução o Demucs baixa
 o modelo — é pesado e demora; no plano gratuito, separe músicas curtas (1–2 min).
 Se o Demucs não estiver instalado, a função marca a música como failed com
 mensagem clara, em vez de travar o servidor.
+
+Modelo: `mdx_extra_q` (quantizado, ~20 MB) em vez de `htdemucs` (80 MB).
+O `htdemucs` era morto pelo sistema com exit -9 (falta de memória) no
+container gratuito de 512 MB do SnapDeploy — até música de 1 minuto falhava
+(2026-12-07, songs 7 e 8). O modelo quantizado usa bem menos memória e
+gera os mesmos 4 canais (vocals, drums, bass, other).
 """
 import shutil
 from pathlib import Path
@@ -11,6 +17,7 @@ from pathlib import Path
 from app.db import SessionLocal
 from app.models import Song, Stem
 
+MODEL = "mdx_extra_q"
 STEM_FILES = {"vocals": "vocals.wav", "drums": "drums.wav", "bass": "bass.wav", "other": "other.wav"}
 STORAGE = Path(__file__).resolve().parent.parent.parent / "storage"
 
@@ -53,7 +60,7 @@ def _run_demucs(input_path: Path, song_id: int) -> Path:
     não existe nessa versão, e foi isso que quebrou a separação no Railway
     ("cannot import name 'api' from 'demucs'"). A CLI é o caminho testado
     no teste real de 2026-12-06 (Netinho e Sonho de Palhaço, 4 stems).
-    Saída da CLI: <out_dir>/htdemucs/<nome-da-faixa>/vocals.wav etc.
+    Saída da CLI: <out_dir>/mdx_extra_q/<nome-da-faixa>/vocals.wav etc.
     """
     import os
     import subprocess
@@ -71,13 +78,14 @@ def _run_demucs(input_path: Path, song_id: int) -> Path:
     out_dir.mkdir(parents=True, exist_ok=True)
     # Limita as threads do torch: sem isso o Demucs ocupa toda a CPU do
     # container, o healthcheck do Railway não responde e o processo é
-    # reiniciado no meio da separação (visto em 2026-12-06).
+    # reiniciado no meio da separação (visto em 2026-12-06). 1 thread
+    # também reduz a memória usada — importante no container de 512 MB.
     env = dict(os.environ)
-    env["OMP_NUM_THREADS"] = "2"
-    env["MKL_NUM_THREADS"] = "2"
-    env["TORCH_NUM_THREADS"] = "2"
+    env["OMP_NUM_THREADS"] = "1"
+    env["MKL_NUM_THREADS"] = "1"
+    env["TORCH_NUM_THREADS"] = "1"
     result = subprocess.run(
-        [sys.executable, "-m", "demucs", "-n", "htdemucs", "-d", "cpu",
+        [sys.executable, "-m", "demucs", "-n", MODEL, "-d", "cpu",
          "--out", str(out_dir), str(input_path)],
         capture_output=True, text=True, timeout=3600, env=env,
     )
@@ -85,7 +93,7 @@ def _run_demucs(input_path: Path, song_id: int) -> Path:
         raise RuntimeError(
             f"demucs CLI falhou (exit {result.returncode}): "
             f"{(result.stderr or result.stdout or '')[-2000:]}")
-    track_dir = out_dir / "htdemucs" / input_path.stem
+    track_dir = out_dir / MODEL / input_path.stem
     for kind in STEM_FILES:
         src = track_dir / STEM_FILES[kind]
         if not src.exists():

@@ -10,7 +10,7 @@ from app.routes import auth, songs, stems, scores, admin
 Base.metadata.create_all(bind=engine)
 init_db()
 
-app = FastAPI(title="Partitura", description="Upload, separação em canais e partitura por canal.", version="0.1.0")
+app = FastAPI(title="Partitura", description="Upload, separação em canais e partitura por canal.", version="0.2.0")
 
 app.add_middleware(
     CORSMiddleware,
@@ -33,7 +33,7 @@ app.mount("/storage", StaticFiles(directory=str(STORAGE)), name="storage")
 
 @app.get("/api/health")
 def health():
-    return {"status": "ok", "service": "partitura", "version": "0.1.0"}
+    return {"status": "ok", "service": "partitura", "version": "0.2.0"}
 
 
 @app.on_event("startup")
